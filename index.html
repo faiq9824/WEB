@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Universe ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-bg: #ffeef2;
+            --pink-dark: #ff4d6d;
+            --pink-soft: #ffccd5;
+        }
+
+        * { touch-action: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background: var(--pink-bg); overflow: hidden; height: 100%; }
+
+        /* Container Slide */
+        .container { display: flex; width: 500vw; height: 100vh; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+        section { width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; position: relative; text-align: center; }
+
+        /* Floating UI */
+        #musicToggle { position: fixed; top: 20px; right: 20px; z-index: 1000; background: white; border-radius: 50%; width: 40px; height: 40px; display: none; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); cursor: pointer; }
+
+        /* Efek Bunga Gugur */
+        .petal { position: fixed; top: -10%; color: #ff4d6d; pointer-events: none; z-index: 999; animation: fall linear infinite; }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- HALAMAN 1: AMPLOP --- */
+        .envelope-wrapper { cursor: pointer; transform: scale(1.2); transition: 0.5s; }
+        .envelope { position: relative; width: 200px; height: 140px; background: var(--pink-dark); border-radius: 0 0 10px 10px; }
+        .envelope::before { content: ""; position: absolute; top: 0; left: 0; border-left: 100px solid transparent; border-right: 100px solid transparent; border-top: 85px solid #ff85a1; transform-origin: top; transition: 0.5s; z-index: 2; }
+        .envelope-wrapper.open .envelope::before { transform: rotateX(180deg); }
+        .heart-btn { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 30px; z-index: 3; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.3); } }
+
+        /* --- HALAMAN 2: SURAT --- */
+        #page2 { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('pemandangan.jpeg') center/cover; color: white; }
+        .main-photo-frame { width: 250px; height: 340px; background: url('foto2.jpg') center/cover; border: 8px solid white; border-radius: 10px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); transform: rotate(-3deg); margin-bottom: 20px; }
+        .typing-box { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--pink-soft); min-height: 80px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+        /* --- HALAMAN 3: GAME MEMORY --- */
+        .memory-game { display: grid; grid-template-columns: repeat(3, 80px); gap: 10px; }
+        .memory-card { width: 80px; height: 110px; position: relative; transform-style: preserve-3d; transition: 0.5s; cursor: pointer; }
+        .memory-card.flip { transform: rotateY(180deg); }
+        .front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .front { background: var(--pink-dark); color: white; }
+        .back { background: white; transform: rotateY(180deg); border: 2px solid var(--pink-dark); }
+
+        /* Navigation */
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { background: var(--pink-dark); color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+        .btn-back { background: #bbb; }
+        .btn:disabled { background: #ccc; }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="penjaga-hati.mp3" loop></audio> 
+    <audio id="sfxOpen" src="open.mp3"></audio> <audio id="sfxClick" src="click.mp3"></audio> <audio id="sfxType" src="type.mp3" loop></audio> <audio id="sfxSuccess" src="success.mp3"></audio> <audio id="sfxFlip" src="flip.mp3"></audio> <div id="musicToggle" onclick="toggleMusic()">🔊</div>
+
+    <div class="container" id="slider">
+        
+        <section>
+            <h2 style="font-family: 'Dancing Script'; color: var(--pink-dark); font-size: 2rem;">Tap the heart...</h2>
+            <div class="envelope-wrapper" id="envelope" onclick="openAndGo()">
+                <div class="envelope"></div>
+                <div class="heart-btn">❤️</div>
+            </div>
+        </section>
+
+        <section id="page2">
+            <div class="main-photo-frame"></div>
+            <div id="typewriter" class="typing-box"></div>
+            <div class="btn-group">
+                <button class="btn btn-back" onclick="move(0)">⬅ Balik</button>
+                <button class="btn" onclick="move(2)">Lanjut ➜</button>
+            </div>
+        </section>
+
+        <section>
+            <h3 style="color: var(--pink-dark);">Samakan Pasangan Kartu! ✨</h3>
+            <div class="memory-game" id="gameBoard"></div>
+            <div class="btn-group">
+                <button class="btn btn-back" onclick="move(1)">⬅ Balik</button>
+                <button id="btnAfterGame" class="btn" disabled onclick="move(3)">Lanjut! ➜</button>
+            </div>
+        </section>
+
+        <section>
+            <div style="background: white; padding: 25px; border-radius: 20px; width: 85%; text-align: left; border-left: 5px solid var(--pink-dark);">
+                <h3 style="color:var(--pink-dark); margin-top:0;">Kenapa Aku jadi teman Kamu?</h3>
+                <p>1. Karena kamu adalah "Penjaga Hati" terbaikku.</p>
+                <p>2. Sabarmu hadapi aku yang rewel.</p>
+                <p>3. Kamu rumah ternyaman buatku.</p>
+                <div class="btn-group">
+                    <button class="btn btn-back" onclick="move(2)">⬅ Balik</button>
+                    <button class="btn" style="flex:1" onclick="move(4)">Lagu Buat Kamu ❤️</button>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div style="background: white; padding: 25px; border-radius: 30px; width: 90%; max-width: 340px;">
+                <div id="disc" style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--pink-dark); margin: 0 auto 15px; background: url('foto.jpg') center/cover; animation: spin 10s linear infinite;"></div>
+                <h3 style="margin:0;">Playlist special</h3>
+                <div style="margin: 15px 0; display: flex; flex-direction: column; gap: 8px;">
+                    <button class="btn" style="background:#fff; color:var(--pink-dark); border:1px solid var(--pink-dark);" onclick="playFinalSong('Christina Perri - A Thousand Years.mp3')">🎵 Christina Perri - A Thousand Years</button>
+                    <button class="btn" style="background:#fff; color:var(--pink-dark); border:1px solid var(--pink-dark);" onclick="playFinalSong('Nadhif Basalamah - kota ini tak sama tanpamu.mp3')">🎵 Nadhif Basalamah - kota ini tak sama tanpamu</button>
+                </div>
+                <audio id="audioMain" controls style="width: 100%; height: 35px;"></audio>
+                <div class="btn-group">
+                    <button class="btn btn-back" onclick="move(3)">⬅ Balik</button>
+                    <a href="https://wa.me/6282135990353" class="btn" style="background:#25d366; text-decoration:none;">Balas WA</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const slider = document.getElementById('slider');
+        const bgMusic = document.getElementById('bgMusic');
+        const sfxType = document.getElementById('sfxType');
+        const sfxClick = document.getElementById('sfxClick');
+        const sfxOpen = document.getElementById('sfxOpen');
+        const sfxSuccess = document.getElementById('sfxSuccess');
+        const sfxFlip = document.getElementById('sfxFlip');
+        const musicToggle = document.getElementById('musicToggle');
+        
+        bgMusic.volume = 0.5;
+
+        function toggleMusic() {
+            if (bgMusic.paused) { bgMusic.play(); musicToggle.innerText = "🔊"; }
+            else { bgMusic.pause(); musicToggle.innerText = "🔇"; }
+        }
+
+        function createPetals() {
+            const petals = ['🌸', '❤️', '✨', '🌹'];
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.innerHTML = petals[Math.floor(Math.random() * petals.length)];
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.fontSize = Math.random() * 20 + 10 + 'px';
+                petal.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(petal);
+                setTimeout(() => petal.remove(), 5000);
+            }, 300);
+        }
+
+        function openAndGo() {
+            sfxOpen.play(); // Efek suara amplop terbuka
+            bgMusic.play();
+            musicToggle.style.display = "flex";
+            createPetals();
+            document.getElementById('envelope').classList.add('open');
+            setTimeout(() => move(1), 800);
+        }
+
+        function move(idx) {
+            sfxClick.play(); // Efek suara klik navigasi
+            slider.style.transform = `translateX(-${idx * 100}vw)`;
+            if(idx === 1) { setTimeout(startTyping, 500); }
+            else { sfxType.pause(); }
+            if(idx === 2) initGame();
+        }
+
+        function startTyping() {
+            const tw = document.getElementById('typewriter');
+            const pesan = "Karna bersamamu semua terasa indah, terima kasih telah menjadi penjaga hatiku yang paling tulus. Aku sayang kamu! ❤️";
+            tw.innerHTML = "";
+            let i = 0;
+            sfxType.play(); // Efek suara ketikan mulai
+            function type() {
+                if(i < pesan.length) {
+                    tw.innerHTML += pesan.charAt(i); i++;
+                    setTimeout(type, 50);
+                } else { sfxType.pause(); } // Berhenti saat selesai
+            }
+            type();
+        }
+
+        function playFinalSong(file) {
+            bgMusic.pause();
+            musicToggle.innerText = "🔇";
+            const a = document.getElementById('audioMain');
+            a.src = file;
+            a.play();
+        }
+
+        // --- GAME LOGIC ---
+        const icons = ['🌸', '🌸', '💖', '💖', '⭐', '⭐'];
+        let flipped = [];
+        let matches = 0;
+        function initGame() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = ""; matches = 0;
+            document.getElementById('btnAfterGame').disabled = true;
+            const shuffled = icons.sort(() => Math.random() - 0.5);
+            shuffled.forEach(icon => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.innerHTML = `<div class="front">?</div><div class="back">${icon}</div>`;
+                card.onclick = () => {
+                    if (flipped.length < 2 && !card.classList.contains('flip')) {
+                        sfxFlip.play(); // Efek suara kartu dibalik
+                        card.classList.add('flip');
+                        flipped.push(card);
+                        if (flipped.length === 2) {
+                            setTimeout(() => {
+                                if (flipped[0].querySelector('.back').innerHTML !== flipped[1].querySelector('.back').innerHTML) {
+                                    flipped[0].classList.remove('flip'); flipped[1].classList.remove('flip');
+                                } else {
+                                    matches++;
+                                    if(matches === 3) {
+                                        sfxSuccess.play(); // Efek suara menang game
+                                        document.getElementById('btnAfterGame').disabled = false;
+                                        document.getElementById('btnAfterGame').style.background = "#25d366";
+                                    }
+                                }
+                                flipped = [];
+                            }, 600);
+                        }
+                    }
+                };
+                board.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
